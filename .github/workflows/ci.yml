@@ -1,0 +1,23 @@
+name: build-images
+on:
+  push:
+    branches: [main]
+    paths: ["app/**"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build and push
+        run: |
+          TAG=${GITHUB_SHA::7}
+          docker build -t samgurjar/easyshop-web:$TAG app
+          docker build -t samgurjar/easyshop-seed:$TAG -f app/scripts/Dockerfile.seed app
+          docker push samgurjar/easyshop-web:$TAG
+          docker push samgurjar/easyshop-seed:$TAG
+          echo "Staging ke liye gitops-config me PR se tag $TAG set karo" >> $GITHUB_STEP_SUMMARY
