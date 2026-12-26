@@ -1,0 +1,5 @@
+nodeExporter:
+  enabled: false
+prometheus:
+  prometheusSpec:
+    additionalScrapeConfigs: []
